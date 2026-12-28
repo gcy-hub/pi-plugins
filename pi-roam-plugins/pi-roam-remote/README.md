@@ -2,7 +2,7 @@
 
 **在手机上继续操作 Mac 上的 Pi Roam 会话。** 扫码添加电脑，在应用内查看回复、发送消息、处理请求或停止任务。电脑继续使用原有模型和工具配置，手机不用填写模型密钥。
 
-[下载 Android 版](https://github.com/gcy-hub/pi-roam-remote/releases/download/V1.0/Pi-Remote-Android-1.0.0.apk) · [V1.0 发布页](https://github.com/gcy-hub/pi-roam-remote/releases/tag/V1.0) · [手机端说明](mobile/README.md) · [iOS 构建](mobile/ios/README.md)
+[下载 Android 版](https://github.com/gcy-hub/pi-plugins/releases/download/remote-v1.0/Pi-Remote-Android-1.0.0.apk) · [V1.0 发布页](https://github.com/gcy-hub/pi-plugins/releases/tag/remote-v1.0) · [手机端说明](mobile/README.md) · [iOS 构建](mobile/ios/README.md)
 
 ![Pi Remote 控制台，左侧为扫码和共享，右侧为会话与设备](docs/console.png)
 
@@ -10,24 +10,14 @@
 
 ## 安装主机插件
 
-需要已启动的 Pi Roam（1.11 或以上的兼容 1.x 版本）。打开 **Plugins → Add plugin**，输入下面的来源，核对插件名后确认安装：
-
-~~~text
-git:github.com/gcy-hub/pi-roam-remote@V1.0
-~~~
-
-也可以在主机终端运行：
-
-~~~sh
-pi-roam plugin install git:github.com/gcy-hub/pi-roam-remote@V1.0
-~~~
+需要已启动的 Pi Roam（1.11 或以上的兼容 1.x 版本）。下载并解压[桌面插件](https://github.com/gcy-hub/pi-plugins/releases/download/remote-v1.0/pi-roam-remote-plugin-1.0.0.zip)，在 **Plugins → Add plugin** 中填写包含 `plugin.json` 的本地目录的绝对路径，核对插件名后确认安装。也可以直接使用本仓库中的 `pi-roam-plugins/pi-roam-remote` 目录。
 
 安装后在应用切换器搜索 **Pi Remote**，或使用左下角「收起侧边栏」右边的二维码图标。若已安装同样提供该入口的旧版插件，请先停用旧版，避免重复显示和重复通知。插件无需改动 Pi Roam 源码。
 
 ## 连接第一台电脑
 
 1. 在电脑的 **Global → Radius** 登录，开启 **Remote access**，确认状态为 **Online**。电脑应保持运行、联网且不休眠。使用 Radius 中继时，手机和电脑可以不在同一个局域网。
-2. 在 Android 8 或更高版本上安装 [APK](https://github.com/gcy-hub/pi-roam-remote/releases/download/V1.0/Pi-Remote-Android-1.0.0.apk)。打开 Pi remote，选择「仅在本机使用」即可开始。iPhone/iPad 用户请用 Xcode 对工程签名安装。
+2. 在 Android 8 或更高版本上安装 [APK](https://github.com/gcy-hub/pi-plugins/releases/download/remote-v1.0/Pi-Remote-Android-1.0.0.apk)。打开 Pi remote，选择「仅在本机使用」即可开始。iPhone/iPad 用户请用 Xcode 对工程签名安装。
 3. 鼠标悬停在电脑左下角二维码图标上。手机点 **添加设备 → 扫描二维码**，保持对准直到所有帧识别完成。长码每 1.5 秒切换一帧；持续显示时约每分钟申请一次新授权。剩余秒数按请求时间估算。
 4. 以后从手机设备卡片进入。登录过期或撤销后需要再次授权。设备列表保存在当前手机，不跨设备同步。Google 账号与 Pi / Radius 的授权相互独立。
 

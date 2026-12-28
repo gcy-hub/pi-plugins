@@ -7,7 +7,7 @@
 	"exports": {
 		"./contract": "./contract.ts"
 	},
-	"repository": "github:gcy-hub/pi-roam-remote",
+	"repository": "github:gcy-hub/pi-plugins",
 	"keywords": [
 		"pi-roam-plugin",
 		"android",

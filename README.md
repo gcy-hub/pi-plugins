@@ -13,4 +13,4 @@
 
 ## 来源
 
-Pi Roam 插件集中的 19 个插件来自 [wangyePHD/pi-roam-plugins](https://github.com/wangyePHD/pi-roam-plugins/tree/55232ab8dde47cd8d112f6d1c2ca4f9840e034fa/plugins)，其中 Sidebar 增加了目录工作区。远程控制插件及客户端来自 [gcy-hub/pi-roam-remote](https://github.com/gcy-hub/pi-roam-remote)。
+Pi Roam 插件集中的 19 个插件来自 [wangyePHD/pi-roam-plugins](https://github.com/wangyePHD/pi-roam-plugins/tree/55232ab8dde47cd8d112f6d1c2ca4f9840e034fa/plugins)，其中 Sidebar 增加了目录工作区。远程控制插件及客户端来自 [gcy-hub/pi-roam-remote](pi-roam-plugins/pi-roam-remote/)。
