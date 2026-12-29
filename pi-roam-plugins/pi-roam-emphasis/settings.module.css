@@ -1,0 +1,81 @@
+.settings {
+	--accent: light-dark(#5058c1, #a7acff);
+	--edge: var(--semantic-color-border-secondary);
+	min-width: 0;
+	max-width: 660px;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	color: var(--semantic-color-text-primary);
+	accent-color: var(--accent);
+}
+.settings legend {
+	font-weight: 600;
+	padding: 0 0 12px;
+}
+.choices {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+	gap: 10px;
+	margin-bottom: 12px;
+}
+.choice,
+.preview {
+	border: 1px solid var(--edge);
+	border-radius: 13px;
+	padding: 15px;
+}
+.choice,
+.toggle {
+	cursor: pointer;
+}
+.choice:has(input:checked) {
+	border-color: var(--accent);
+	background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.choice:hover {
+	border-color: var(--accent);
+}
+.name,
+.samples,
+.toggle {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	flex-wrap: wrap;
+}
+.name {
+	font-weight: 550;
+	margin-bottom: 12px;
+}
+.settings input {
+	margin: 0;
+	width: 16px;
+	height: 16px;
+	cursor: pointer;
+}
+.samples {
+	min-height: 26px;
+	gap: 4px;
+	font-size: 14px;
+}
+.toggle {
+	justify-content: space-between;
+	padding: 12px 0;
+	border-bottom: 1px solid var(--edge);
+}
+.preview {
+	margin-top: 20px;
+	font-size: 15px;
+	line-height: 1.75;
+}
+.preview div {
+	font-size: 1.1em;
+	font-weight: 600;
+	margin-bottom: 8px;
+}
+.settings p {
+	color: var(--semantic-color-text-secondary);
+	font-size: 0.9em;
+	margin: 12px 0;
+}
