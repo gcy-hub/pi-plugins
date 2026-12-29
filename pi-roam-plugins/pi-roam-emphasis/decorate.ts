@@ -1,42 +1,55 @@
-import { headingIcon, toneOf } from "./labels.ts";
+import { headingIcon, leadingStatus, statusOf } from "./labels.ts";
 import type { Appearance } from "./plugin.ts";
 
 const BODY = "[data-transcript-answer] [data-transcript-markdown]";
 const SKIP = "code,pre,button,a,kbd,[data-chip-kind],[data-mention-open],[contenteditable=true]";
+const HEADINGS = "h1,h2,h3,h4,h5,h6";
+
+function atStart(node: Node) {
+	let prev = node.previousSibling;
+	while (prev instanceof Text && !prev.textContent?.trim()) prev = prev.previousSibling;
+	return !prev || prev instanceof HTMLBRElement;
+}
+
+function labelStatus(el: HTMLElement, status: ReturnType<typeof statusOf>) {
+	if (status) el.dataset.gcyTone = status.tone;
+	else delete el.dataset.gcyTone;
+	if (status?.icon) el.dataset.gcySymbol = status.icon;
+	else delete el.dataset.gcySymbol;
+}
 
 function mark(body: HTMLElement, options: Appearance) {
 	body.dataset.gcyLook = options.look;
 	body.toggleAttribute("data-gcy-icons", options.icons);
 	body.toggleAttribute("data-gcy-bold", options.bold);
-	for (const el of body.querySelectorAll<HTMLElement>("strong,h1,h2,h3,h4,h5,h6")) {
-		const plain = !el.closest(SKIP) && !el.querySelector(`${SKIP},[data-gcy-brackets]`);
-		const label = el.textContent ?? "";
-		if (el.tagName === "STRONG") {
-			const tone = plain && toneOf(label);
-			if (tone) el.dataset.gcyTone = tone;
-			else delete el.dataset.gcyTone;
-		} else {
-			const icon = plain && headingIcon(label);
-			if (icon) el.dataset.gcyHeading = icon;
-			else delete el.dataset.gcyHeading;
+	for (const el of body.querySelectorAll<HTMLElement>(`strong,${HEADINGS}`)) {
+		const label = el.textContent?.trim() ?? "";
+		const bold = el.tagName === "STRONG";
+		const eligible = !el.closest(SKIP) && !(bold && el.closest(HEADINGS));
+		const lead = atStart(el) || /[:：]$/u.test(label);
+		const icon = eligible && (!bold || lead) && headingIcon(label);
+		if (icon) el.dataset.gcyHeading = icon;
+		else delete el.dataset.gcyHeading;
+		if (bold) {
+			const simple = eligible && !icon && !el.querySelector(`${SKIP},[data-gcy-brackets]`);
+			labelStatus(el, simple ? statusOf(label) : undefined);
 		}
 	}
 }
 
-// Only settled replies need extra spans for the terminal's bare [[Done]] syntax.
-// Keep React's Text node in place so the original can be restored on a refresh or unload.
+// Only decorate text nodes after the answer settles. Retain the original nodes for React and for cleanup.
 type Decoration = { span: HTMLElement; pieces: { node: Text; raw: string }[] };
-function bracketLabels(body: HTMLElement, originals: Set<Decoration>) {
-	if (!body.closest('[data-transcript-answer="final"]') || !body.textContent?.includes("[[")) return;
+function textLabels(body: HTMLElement, originals: Set<Decoration>) {
+	if (!body.closest('[data-transcript-answer="final"]')) return;
 	const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
 	const found: Text[] = [];
 	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-		if (
-			node instanceof Text &&
-			node.data.includes("[[") &&
-			!node.parentElement?.closest(`${SKIP},[data-gcy-brackets]`)
-		)
-			found.push(node);
+		if (!(node instanceof Text) || !node.data || !node.parentElement) continue;
+		const parent = node.parentElement;
+		const start =
+			parent.matches("strong,p,li,td") && atStart(node) && (parent.tagName !== "STRONG" || atStart(parent));
+		if (!node.data.includes("[[") && !(start && leadingStatus(node.data))) continue;
+		if (!parent.closest(`${SKIP},[data-gcy-brackets],[data-gcy-tone],${HEADINGS}`)) found.push(node);
 	}
 	for (const text of found) {
 		const pieces = [{ node: text, raw: text.data }];
@@ -54,14 +67,21 @@ function bracketLabels(body: HTMLElement, originals: Set<Decoration>) {
 		const span = document.createElement("span");
 		span.dataset.gcyBrackets = "";
 		let pos = 0;
-		for (const match of raw.matchAll(/\[\[([^[\]\n]{1,32})\]\]/g)) {
-			const tone = toneOf(match[1]);
-			if (!tone) continue;
+		function insert(start: number, end: number, word: string, status: NonNullable<ReturnType<typeof statusOf>>) {
 			const tag = document.createElement("span");
-			tag.dataset.gcyTone = tone;
-			tag.textContent = match[1];
-			span.append(raw.slice(pos, match.index), tag);
-			pos = match.index + match[0].length;
+			labelStatus(tag, status);
+			tag.textContent = word;
+			span.append(raw.slice(pos, start), tag);
+			pos = end;
+		}
+		const first = atStart(text) && leadingStatus(raw);
+		if (first) {
+			const start = raw.indexOf(first.word);
+			insert(start, start + first.word.length, first.word, first.status);
+		}
+		for (const match of raw.matchAll(/\[\[([^[\]\n]{1,32})\]\]/g)) {
+			const status = statusOf(match[1]);
+			if (status) insert(match.index, match.index + match[0].length, match[1], status);
 		}
 		if (!pos) continue;
 		span.append(raw.slice(pos));
@@ -85,7 +105,7 @@ export function decorate(options: Appearance) {
 	}
 	function update(body: HTMLElement) {
 		mark(body, options);
-		bracketLabels(body, originals);
+		textLabels(body, originals);
 	}
 	document.querySelectorAll<HTMLElement>(BODY).forEach(update);
 	const observer = new MutationObserver((records) => {
@@ -120,6 +140,7 @@ export function decorate(options: Appearance) {
 			delete body.dataset.gcyBold;
 			for (const node of body.querySelectorAll<HTMLElement>("[data-gcy-tone],[data-gcy-heading]")) {
 				delete node.dataset.gcyTone;
+				delete node.dataset.gcySymbol;
 				delete node.dataset.gcyHeading;
 			}
 		}

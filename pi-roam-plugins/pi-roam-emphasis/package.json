@@ -1,6 +1,6 @@
 {
 	"name": "pi-roam-emphasis",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "助手回复的中英文状态标签、标题图标与重点着色，可选柔和、描边、实色和极简样式。",
 	"license": "UNLICENSED",
 	"type": "module",

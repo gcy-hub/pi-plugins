@@ -61,11 +61,45 @@
 [data-gcy-heading="arrow"] {
 	--gcy-icon: var(--gcy-mask-arrow);
 }
-[data-gcy-heading="fix"] {
+[data-gcy-heading="fix"],
+[data-gcy-symbol="fix"] {
 	--gcy-icon: var(--gcy-mask-fix);
 }
 [data-gcy-heading="result"] {
 	--gcy-icon: var(--gcy-mask-result);
+}
+[data-gcy-heading="flag"] {
+	--gcy-icon: var(--gcy-mask-flag);
+}
+[data-gcy-heading="eye"],
+[data-gcy-symbol="eye"] {
+	--gcy-icon: var(--gcy-mask-eye);
+}
+[data-gcy-heading="pin"],
+[data-gcy-symbol="pin"] {
+	--gcy-icon: var(--gcy-mask-pin);
+}
+[data-gcy-heading="star"],
+[data-gcy-symbol="star"] {
+	--gcy-icon: var(--gcy-mask-star);
+}
+[data-gcy-symbol="user"] {
+	--gcy-icon: var(--gcy-mask-user);
+}
+[data-gcy-symbol="progress"] {
+	--gcy-icon: var(--gcy-mask-progress);
+}
+[data-gcy-symbol="ban"] {
+	--gcy-icon: var(--gcy-mask-ban);
+}
+[data-gcy-heading="list"] {
+	--gcy-icon: var(--gcy-mask-list);
+}
+[data-gcy-heading="file"] {
+	--gcy-icon: var(--gcy-mask-file);
+}
+[data-gcy-heading="terminal"] {
+	--gcy-icon: var(--gcy-mask-terminal);
 }
 
 :is([data-transcript-markdown], [data-gcy-preview])[data-gcy-look][data-gcy-bold]
@@ -120,4 +154,8 @@
 	vertical-align: -0.17em;
 	margin-inline-end: 0.44em;
 	color: var(--semantic-color-text-secondary);
+}
+[data-gcy-icons] strong[data-gcy-heading]::before {
+	color: currentColor;
+	margin-inline-end: 0.28em;
 }
