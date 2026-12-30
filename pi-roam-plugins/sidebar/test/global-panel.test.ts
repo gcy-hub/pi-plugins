@@ -26,10 +26,11 @@ it(
 		await mkdir(shots, { recursive: true });
 		const dir = await mkdtemp(join(tmpdir(), "tswy-sidebar-global-"));
 		t.after(() => rm(dir, { recursive: true, force: true }));
+		// Load the sibling Agent Room contract from the same tree as the sidebar, not an isolated sidebar copy.
 		const root = join(import.meta.dirname, "..");
 		const page = await openPage(
 			{
-				plugins: [TEST_MODEL_PROVIDER, root],
+				plugins: [TEST_MODEL_PROVIDER, root, join(root, "..", "agent-room")],
 				viewport: { width: 1280, height: 900, phone: false },
 				as: owner,
 				allowWarnings: "test provider",

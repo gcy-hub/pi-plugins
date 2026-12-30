@@ -21,15 +21,16 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 it("saves directory workspaces under the selected device", { skip: BROWSER_SKIP }, async (t) => {
 	const dir = await mkdtemp(join(tmpdir(), "tswy-sidebar-projects-"));
 	t.after(() => rm(dir, { recursive: true, force: true }));
+	// Load the sibling Agent Room contract from the same tree as the sidebar, not an isolated sidebar copy.
 	const root = join(dir, "sidebar");
-	for (const name of ["sidebar"])
+	for (const name of ["sidebar", "agent-room"])
 		await cp(join(import.meta.dirname, "..", "..", name), join(dir, name), {
 			recursive: true,
 			filter: (path) => !["node_modules", "test", "docs"].some((part) => path.endsWith(`/${part}`)),
 		});
 	const page = await openPage(
 		{
-			plugins: [TEST_MODEL_PROVIDER, root],
+			plugins: [TEST_MODEL_PROVIDER, root, join(root, "..", "agent-room")],
 			viewport: { width: 1280, height: 900, phone: false },
 			as: owner,
 			allowWarnings: "test provider",
@@ -95,14 +96,19 @@ it("saves directory workspaces under the selected device", { skip: BROWSER_SKIP 
 	);
 	await b.wait(`!!document.querySelector('[data-root="${dir}"]')`);
 	const branch = `fieldset button[title="${dir}/sidebar"]`;
-	await b.evaluate(`document.querySelector('${branch}').click()`);
-	await b.wait(`!!document.querySelector('[title="${dir}/sidebar/plugin.ts"]')`);
+	const sibling = `fieldset button[title="${dir}/agent-room"]`;
+	await b.evaluate(`document.querySelector('${branch}').click();document.querySelector('${sibling}').click()`);
+	await b.wait(
+		`!!document.querySelector('[title="${dir}/sidebar/plugin.ts"]') && !!document.querySelector('[title="${dir}/agent-room/plugin.ts"]')`,
+	);
 	await writeFile(join(dir, "sidebar", "fresh.py"), "x=1");
 	await b.wait(`!!document.querySelector('[data-sidebar-action=refresh]:enabled')`);
 	await click("[data-sidebar-action=refresh]");
 	await b.wait(`!!document.querySelector('[title="${dir}/sidebar/fresh.py"]')`);
 	await click("[data-sidebar-action=collapse]");
-	await b.wait(`!document.querySelector('[title="${dir}/sidebar/plugin.ts"]')`);
+	await b.wait(
+		`!document.querySelector('[title="${dir}/sidebar/plugin.ts"]') && !document.querySelector('[title="${dir}/agent-room/plugin.ts"]')`,
+	);
 	await click('[aria-label="返回设备列表"]');
 	await b.wait(`!!document.querySelector('fieldset button[title="${dir}"]')`);
 	await click(`fieldset button[title="${dir}"]`);
