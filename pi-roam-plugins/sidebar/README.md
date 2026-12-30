@@ -12,8 +12,6 @@ My own sidebar for Pi Roam's coding app, replacing the coding plugin's `RailView
   the tabs to close only open top-level places, without changing inner folds. Indentation guides show the tree;
   a blue trace marks a working session and an amber one its project (steady colours under reduced motion).
   Things at all levels stay out of the tree. Global (the gear) opens Pi’s own things; Back or Escape returns.
-- **Rooms**: pinned and other rooms have independent folds and an archive view. Select temporarily reveals the
-  folded rooms so that every loaded room included in Select all is visible. No member output is requested.
 - **Keyboard & layout**: Left/Right or Home/End on a tab switches views. Narrow rails keep accessible command
   names when labels shrink to icons. No theme or Framelift files are modified.
 

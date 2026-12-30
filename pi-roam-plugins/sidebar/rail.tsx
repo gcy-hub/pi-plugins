@@ -32,9 +32,9 @@ import { SectionAction, SectionHead, ToolSlot } from "./section-head.tsx";
 import { SessionsList } from "./sessions-list.tsx";
 import { ProjectCounts, useUnreadRail } from "./unread.tsx";
 
-type View = "sessions" | "projects" | "rooms" | "directory" | "global";
+type View = "sessions" | "projects" | "directory" | "global";
 type Browse = Exclude<View, "global">;
-const views = ["sessions", "projects", "rooms", "directory"] as const;
+const views = ["sessions", "projects", "directory"] as const;
 
 /** One rail over the coding app's model. */
 export function SidebarRail({ model: native }: { readonly model: RailModel }) {
@@ -235,8 +235,7 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 						<SessionsList model={model} root={root} />
 					) : view === "directory" ? (
 						<DirectoryPanel />
-					) : view === "rooms" ? (
-						<RoomsPanel model={model} />
+					) :
 					) : (
 						<ProjectCounts root={root}>
 							{sections.map(({ part, slot, title, component: Section }) =>
@@ -259,7 +258,7 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 			</ToolSlot.Provider>
 			{docked && <Bottom model={model} />}
 			<QuickSend rail={rail} root={root} />
-			{view !== "global" && view !== "rooms" && view !== "directory" && !making && !searching && (
+			{view !== "global" && view !== "directory" && !making && !searching && (
 				<HoverPreview key={view} rail={rail} root={root} />
 			)}
 			{making ? <NewProjectDialog onClose={() => setMaking(false)} onMade={onMade} workspace={root} /> : null}
