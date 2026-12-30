@@ -235,7 +235,6 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 						<SessionsList model={model} root={root} />
 					) : view === "directory" ? (
 						<DirectoryPanel />
-					) :
 					) : (
 						<ProjectCounts root={root}>
 							{sections.map(({ part, slot, title, component: Section }) =>
